@@ -14,6 +14,8 @@
 #include "Components/EpsilonTargetingComponent.h"
 #include "MotionWarpingComponent.h"
 #include "Components/EpsilonWeaponComponent.h"
+#include "Perception/AIPerceptionStimuliSourceComponent.h"
+#include "Perception/AISense_Sight.h"
 
 AEpsilonCharacter::AEpsilonCharacter()
 {
@@ -22,6 +24,10 @@ AEpsilonCharacter::AEpsilonCharacter()
 	TargetingComponent = CreateDefaultSubobject<UEpsilonTargetingComponent>(TEXT("TargetingComponent"));
 	MotionWarpingComponent = CreateDefaultSubobject<UMotionWarpingComponent>(TEXT("MotionWarpingComponent"));
 	WeaponComponent = CreateDefaultSubobject<UEpsilonWeaponComponent>(TEXT("WeaponComponent"));
+	StimuliSourceComponent = CreateDefaultSubobject<UAIPerceptionStimuliSourceComponent>(TEXT("StimuliSourceComponent"));
+	
+	StimuliSourceComponent->RegisterForSense(UAISense_Sight::StaticClass());
+	StimuliSourceComponent->RegisterWithPerceptionSystem();
 
 	bUseControllerRotationYaw = false;
 	GetCharacterMovement()->bOrientRotationToMovement = true;

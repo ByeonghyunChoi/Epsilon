@@ -4,12 +4,17 @@
 #include "Characters/EpsilonEnemyCharacter.h"
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/Attributes/EpsilonEnemyAttributeSet.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 
 AEpsilonEnemyCharacter::AEpsilonEnemyCharacter()
 {
 	AbilitySystemComponent = CreateDefaultSubobject<UAbilitySystemComponent>(TEXT("AbilitySystemComponent"));
 	AttributeSet = CreateDefaultSubobject<UEpsilonEnemyAttributeSet>(TEXT("AttributeSet"));
+
+	bUseControllerRotationYaw = false;
+	GetCharacterMovement()->bOrientRotationToMovement = true;
+	GetCharacterMovement()->RotationRate = FRotator(0.f, 800.f, 0.f);
 }
 
 UAbilitySystemComponent* AEpsilonEnemyCharacter::GetAbilitySystemComponent() const

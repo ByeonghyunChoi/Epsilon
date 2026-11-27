@@ -18,6 +18,7 @@ struct FInputActionValue;
 class UEpsilonTargetingComponent;
 class UMotionWarpingComponent;
 class UEpsilonWeaponComponent;
+class UAIPerceptionStimuliSourceComponent;
 
 UCLASS()
 class EPSILON_API AEpsilonCharacter : public ACharacter, public IAbilitySystemInterface
@@ -76,6 +77,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
 	TObjectPtr<UEpsilonWeaponComponent> WeaponComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AI")
+	TObjectPtr<UAIPerceptionStimuliSourceComponent> StimuliSourceComponent;
 
 protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Camera")
