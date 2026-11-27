@@ -14,8 +14,8 @@ AEpsilonEnemyController::AEpsilonEnemyController()
 	SetPerceptionComponent(*AIPerceptionComponent);
 
 	SightConfig = CreateDefaultSubobject<UAISenseConfig_Sight>(TEXT("SightConfig"));
-	SightConfig->SightRadius = 300.f;
-	SightConfig->LoseSightRadius = 350.f; // 감지 반경보다 살짝 크게 — 경계선에서 깜빡이는 것 방지
+	SightConfig->SightRadius = 500.f;
+	SightConfig->LoseSightRadius = 550.f; // 감지 반경보다 살짝 크게 — 경계선에서 깜빡이는 것 방지
 	SightConfig->PeripheralVisionAngleDegrees = 60.f; // 좌우 60도씩, 총 120도
 	SightConfig->SetMaxAge(5.f); // 시야에서 벗어나도 5초간은 마지막 위치 기억
 	SightConfig->DetectionByAffiliation.bDetectEnemies = true;
