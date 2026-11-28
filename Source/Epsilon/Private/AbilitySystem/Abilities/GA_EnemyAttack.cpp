@@ -7,12 +7,13 @@
 #include "AbilitySystemComponent.h"
 #include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
+#include "Utilities/EpsilonGameplayTags.h"
 
 UGA_EnemyAttack::UGA_EnemyAttack()
 {
-	AbilityTags.AddTag(FGameplayTag::RequestGameplayTag(FName("Ability.Attack.Enemy")));
-	ActivationOwnedTags.AddTag(FGameplayTag::RequestGameplayTag(FName("State.Attack.Active")));
-	ActivationBlockedTags.AddTag(FGameplayTag::RequestGameplayTag(FName("State.Attack.Active")));
+	AbilityTags.AddTag(TAG_Ability_Attack_Enemy);
+	ActivationOwnedTags.AddTag(TAG_State_Attack_Active);
+	ActivationBlockedTags.AddTag(TAG_State_Attack_Active);
 }
 
 void UGA_EnemyAttack::ActivateAbility(

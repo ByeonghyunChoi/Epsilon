@@ -7,6 +7,7 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemInterface.h"
 #include "GameplayTagContainer.h"
+#include "Utilities/EpsilonGameplayTags.h"
 
 UBTTask_Attack::UBTTask_Attack()
 {
@@ -28,7 +29,7 @@ EBTNodeResult::Type UBTTask_Attack::ExecuteTask(UBehaviorTreeComponent& OwnerCom
 	if (!ASC) return EBTNodeResult::Failed;
 
 	FGameplayTagContainer TagContainer;
-	TagContainer.AddTag(FGameplayTag::RequestGameplayTag(FName("Ability.Attack.Enemy")));
+	TagContainer.AddTag(TAG_Ability_Attack_Enemy);
 	ASC->TryActivateAbilitiesByTag(TagContainer);
 
 	return EBTNodeResult::Succeeded;

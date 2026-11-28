@@ -6,12 +6,13 @@
 #include "Components/EpsilonTargetingComponent.h"
 #include "Components/EpsilonWeaponComponent.h"
 #include "AbilitySystem/FunctionLibrary/EpsilonCombatLibrary.h"
+#include "Utilities/EpsilonGameplayTags.h"
 
 UGA_ComboAttack::UGA_ComboAttack()
 {
-	AbilityTags.AddTag(FGameplayTag::RequestGameplayTag(FName("Ability.Attack.Combo")));
-	ActivationOwnedTags.AddTag(FGameplayTag::RequestGameplayTag(FName("State.Attack.Active")));
-	ActivationBlockedTags.AddTag(FGameplayTag::RequestGameplayTag(FName("State.Attack.Active")));
+	AbilityTags.AddTag(TAG_Ability_Attack_Combo);
+	ActivationOwnedTags.AddTag(TAG_State_Attack_Active);
+	ActivationBlockedTags.AddTag(TAG_State_Attack_Active);
 }
 
 void UGA_ComboAttack::ActivateAbility(

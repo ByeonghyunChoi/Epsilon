@@ -5,6 +5,7 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemInterface.h"
 #include "GameplayEffect.h"
+#include "Utilities/EpsilonGameplayTags.h"
 
 void UEpsilonCombatLibrary::ApplyDamage(AActor* Instigator, AActor* Target, TSubclassOf<UGameplayEffect> DamageEffectClass, float DamageAmount)
 {
@@ -22,7 +23,7 @@ void UEpsilonCombatLibrary::ApplyDamage(AActor* Instigator, AActor* Target, TSub
 	FGameplayEffectSpecHandle SpecHandle = TargetASC->MakeOutgoingSpec(DamageEffectClass, 1.f, ContextHandle);
 	if (SpecHandle.IsValid())
 	{
-		SpecHandle.Data->SetSetByCallerMagnitude(FGameplayTag::RequestGameplayTag(FName("Data.Damage")), -DamageAmount);
+		SpecHandle.Data->SetSetByCallerMagnitude(TAG_Data_Damage, -DamageAmount);
 		TargetASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
 	}
 }

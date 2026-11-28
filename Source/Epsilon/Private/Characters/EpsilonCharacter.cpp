@@ -16,6 +16,7 @@
 #include "Components/EpsilonWeaponComponent.h"
 #include "Perception/AIPerceptionStimuliSourceComponent.h"
 #include "Perception/AISense_Sight.h"
+#include "Utilities/EpsilonGameplayTags.h"
 
 AEpsilonCharacter::AEpsilonCharacter()
 {
@@ -94,7 +95,7 @@ UEpsilonWeaponComponent* AEpsilonCharacter::GetWeaponComponent() const
 void AEpsilonCharacter::OnMoveInput(const FInputActionValue& Value)
 {
 	if (AbilitySystemComponent &&
-		AbilitySystemComponent->HasMatchingGameplayTag(FGameplayTag::RequestGameplayTag(FName("State.Attack.Active"))))
+		AbilitySystemComponent->HasMatchingGameplayTag(TAG_State_Attack_Active))
 	{
 		return; // 공격 중에는 이동 입력 무시
 	}
@@ -173,7 +174,7 @@ void AEpsilonCharacter::OnBasicAttackInput(const FInputActionValue& Value)
 	}
 
 	FGameplayTagContainer TagContainer;
-	TagContainer.AddTag(FGameplayTag::RequestGameplayTag(FName("Ability.Attack.Combo")));
+	TagContainer.AddTag(TAG_Ability_Attack_Combo);
 	AbilitySystemComponent->TryActivateAbilitiesByTag(TagContainer);
 }
 
@@ -196,8 +197,7 @@ void AEpsilonCharacter::UpdateAttackCameraLock(float DeltaTime)
 {
 	if (!AbilitySystemComponent) return;
 
-	const bool bIsAttacking = AbilitySystemComponent->HasMatchingGameplayTag(
-		FGameplayTag::RequestGameplayTag(FName("State.Attack.Active")));
+	const bool bIsAttacking = AbilitySystemComponent->HasMatchingGameplayTag(TAG_State_Attack_Active);
 
 	if (!bIsAttacking) return;
 
