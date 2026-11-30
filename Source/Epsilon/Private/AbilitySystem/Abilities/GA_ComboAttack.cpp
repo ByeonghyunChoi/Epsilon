@@ -5,14 +5,17 @@
 #include "Characters/EpsilonCharacter.h"
 #include "Components/EpsilonTargetingComponent.h"
 #include "Components/EpsilonWeaponComponent.h"
+#include "Components/EpsilonHitDetector.h"
 #include "AbilitySystem/FunctionLibrary/EpsilonCombatLibrary.h"
 #include "Utilities/EpsilonGameplayTags.h"
 
 UGA_ComboAttack::UGA_ComboAttack()
 {
 	AbilityTags.AddTag(TAG_Ability_Attack_Combo);
+	AbilityTags.AddTag(TAG_State_Attack_Active);
 	ActivationOwnedTags.AddTag(TAG_State_Attack_Active);
 	ActivationBlockedTags.AddTag(TAG_State_Attack_Active);
+	ActivationBlockedTags.AddTag(TAG_State_Hit_Reacting);
 }
 
 void UGA_ComboAttack::ActivateAbility(
@@ -21,6 +24,8 @@ void UGA_ComboAttack::ActivateAbility(
 	const FGameplayAbilityActivationInfo ActivationInfo,
 	const FGameplayEventData* TriggerEventData)
 {
+	UE_LOG(LogTemp, Warning, TEXT("[Player] ActivateAbility called"));
+
 	CurrentComboIndex = 0;
 	bNextComboQueued = false;
 	CachedActorInfo = ActorInfo;
@@ -37,8 +42,10 @@ void UGA_ComboAttack::ActivateAbility(
 
 		if (UEpsilonWeaponComponent* Weapon = OwnerChar->GetWeaponComponent())
 		{
-			// 구독은 콤보 시작 시 1회만
-			WeaponHitDelegateHandle = Weapon->OnWeaponHit.AddUObject(this, &UGA_ComboAttack::HandleWeaponHit);
+			if (UEpsilonHitDetector* Detector = Weapon->GetHitDetector())
+			{
+				Detector->OnHitDetected.AddDynamic(this, &UGA_ComboAttack::HandleWeaponHit);
+			}
 		}
 	}
 
@@ -140,24 +147,37 @@ void UGA_ComboAttack::HandleWeaponHit(AActor* HitActor)
 	UEpsilonCombatLibrary::ApplyDamage(Instigator, HitActor, DamageEffectClass, DamageAmount);
 }
 
-void UGA_ComboAttack::OnMontageCompleted()
+void UGA_ComboAttack::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
 {
-	CurrentComboIndex = 0;
-	bNextComboQueued = false;
-	bComboWindowOpen = false;
+	UE_LOG(LogTemp, Warning, TEXT("[Player] EndAbility called, bWasCancelled=%s"), bWasCancelled ? TEXT("true") : TEXT("false"));
 
-	if (CachedActorInfo)
+	if (ActorInfo && ActorInfo->AvatarActor.IsValid())
 	{
-		if (AEpsilonCharacter* OwnerChar = Cast<AEpsilonCharacter>(CachedActorInfo->AvatarActor.Get()))
+		if (AEpsilonCharacter* OwnerChar = Cast<AEpsilonCharacter>(ActorInfo->AvatarActor.Get()))
 		{
 			OwnerChar->GetEpsilonTargetingComponent()->ClearLock();
 
 			if (UEpsilonWeaponComponent* Weapon = OwnerChar->GetWeaponComponent())
 			{
-				Weapon->OnWeaponHit.Remove(WeaponHitDelegateHandle);
+				if (UEpsilonHitDetector* Detector = Weapon->GetHitDetector())
+				{
+					Detector->OnHitDetected.RemoveDynamic(this, &UGA_ComboAttack::HandleWeaponHit);
+					Detector->EndDetection(); // 혹시 판정 도중이었다면 강제 종료
+				}
 			}
 		}
 	}
 
+	CurrentComboIndex = 0;
+	bNextComboQueued = false;
+	bComboWindowOpen = false;
+	CurrentMontageTask = nullptr;
+
+	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
+}
+
+void UGA_ComboAttack::OnMontageCompleted()
+{
+	UE_LOG(LogTemp, Warning, TEXT("[Player] OnMontageCompleted called"));
 	K2_EndAbility();
 }

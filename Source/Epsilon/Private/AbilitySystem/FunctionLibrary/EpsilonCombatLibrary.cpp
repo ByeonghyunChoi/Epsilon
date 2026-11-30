@@ -23,7 +23,7 @@ void UEpsilonCombatLibrary::ApplyDamage(AActor* Instigator, AActor* Target, TSub
 	FGameplayEffectSpecHandle SpecHandle = TargetASC->MakeOutgoingSpec(DamageEffectClass, 1.f, ContextHandle);
 	if (SpecHandle.IsValid())
 	{
-		SpecHandle.Data->SetSetByCallerMagnitude(TAG_Data_Damage, -DamageAmount);
+		SpecHandle.Data->SetSetByCallerMagnitude(TAG_Data_Damage, DamageAmount);
 		TargetASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
 	}
 }

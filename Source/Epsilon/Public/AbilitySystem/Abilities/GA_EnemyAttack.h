@@ -37,12 +37,19 @@ public:
 
 	// 몽타주의 Hit Notify가 호출
 	UFUNCTION(BlueprintCallable, Category = "Combat")
-	void TryApplyDamageToTarget();
+	void PerformHitCheck();
 
 protected:
 	const FGameplayAbilityActorInfo* CachedActorInfo = nullptr;
 
+	float HitCheckHalfAngle = 50.f; // 공격 판정 각도
+
+	UFUNCTION()
+	void HandleEnemyWeaponHit(AActor* HitActor);
+
 	UFUNCTION()
 	void OnMontageCompleted();
+
+	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled) override;
 
 };

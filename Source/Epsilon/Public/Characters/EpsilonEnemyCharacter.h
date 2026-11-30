@@ -10,6 +10,7 @@
 class UAbilitySystemComponent;
 class UEpsilonEnemyAttributeSet;
 class UGameplayAbility;
+class UEpsilonHitDetector;
 
 UCLASS()
 class EPSILON_API AEpsilonEnemyCharacter : public ACharacter, public IAbilitySystemInterface
@@ -30,6 +31,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Ability")
 	TArray<TSubclassOf<UGameplayAbility>> StartupAbilities;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UEpsilonHitDetector> HitDetector;
 
 	virtual void BeginPlay() override;
 

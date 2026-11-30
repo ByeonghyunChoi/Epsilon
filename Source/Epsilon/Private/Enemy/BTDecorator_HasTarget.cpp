@@ -20,10 +20,10 @@ bool UBTDecorator_HasTarget::CalculateRawConditionValue(UBehaviorTreeComponent& 
 
 	UObject* Value = BB->GetValueAsObject(BlackboardKey.SelectedKeyName);
 
-	UE_LOG(LogTemp, Warning, TEXT("HasTarget evaluated: Key=%s, Value=%s, Result=%s"),
-		*BlackboardKey.SelectedKeyName.ToString(),
-		Value ? *Value->GetName() : TEXT("None"),
-		Value ? TEXT("true") : TEXT("false"));
+	//UE_LOG(LogTemp, Warning, TEXT("HasTarget evaluated: Key=%s, Value=%s, Result=%s"),
+	//	*BlackboardKey.SelectedKeyName.ToString(),
+	//	Value ? *Value->GetName() : TEXT("None"),
+	//	Value ? TEXT("true") : TEXT("false"));
 
 	return Value != nullptr;
 }

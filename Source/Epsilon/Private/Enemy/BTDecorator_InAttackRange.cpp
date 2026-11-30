@@ -29,8 +29,8 @@ bool UBTDecorator_InAttackRange::CalculateRawConditionValue(UBehaviorTreeCompone
 	const float CurrentDistance = FVector::Dist(AIController->GetPawn()->GetActorLocation(), TargetActor->GetActorLocation());
 	const bool bInRange = CurrentDistance <= AttackRange;
 
-	UE_LOG(LogTemp, Warning, TEXT("InAttackRange evaluated: Distance=%f, Range=%f, Result=%s"),
-		CurrentDistance, AttackRange, bInRange ? TEXT("true") : TEXT("false"));
+	//UE_LOG(LogTemp, Warning, TEXT("InAttackRange evaluated: Distance=%f, Range=%f, Result=%s"),
+	//	CurrentDistance, AttackRange, bInRange ? TEXT("true") : TEXT("false"));
 
 	return bInRange;
 }

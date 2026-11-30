@@ -17,6 +17,7 @@
 #include "Perception/AIPerceptionStimuliSourceComponent.h"
 #include "Perception/AISense_Sight.h"
 #include "Utilities/EpsilonGameplayTags.h"
+#include "Components/CapsuleComponent.h"
 
 AEpsilonCharacter::AEpsilonCharacter()
 {
@@ -42,6 +43,8 @@ AEpsilonCharacter::AEpsilonCharacter()
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
 	FollowCamera->bUsePawnControlRotation = false; // SpringArm이 이미 회전을 적용하므로 카메라 자체는 추가 회전 불필요
+
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 }
 
 UAbilitySystemComponent* AEpsilonCharacter::GetAbilitySystemComponent() const
@@ -68,7 +71,7 @@ void AEpsilonCharacter::Tick(float deltaTime)
 
 	if (WeaponComponent)
 	{
-		WeaponComponent->UpdateHitDetection();
+		WeaponComponent->UpdateWeaponTrace();
 	}
 }
 
@@ -95,7 +98,8 @@ UEpsilonWeaponComponent* AEpsilonCharacter::GetWeaponComponent() const
 void AEpsilonCharacter::OnMoveInput(const FInputActionValue& Value)
 {
 	if (AbilitySystemComponent &&
-		AbilitySystemComponent->HasMatchingGameplayTag(TAG_State_Attack_Active))
+		(AbilitySystemComponent->HasMatchingGameplayTag(TAG_State_Attack_Active) ||
+		 AbilitySystemComponent->HasMatchingGameplayTag(TAG_State_Hit_Reacting)))
 	{
 		return; // 공격 중에는 이동 입력 무시
 	}
@@ -167,11 +171,16 @@ void AEpsilonCharacter::OnBasicAttackInput(const FInputActionValue& Value)
 {
 	if (!AbilitySystemComponent) return;
 
+	UE_LOG(LogTemp, Warning, TEXT("[Player] Attack input received"));
+
 	if (UGA_ComboAttack* ComboInstance = UGA_ComboAttack::FindActiveInstance(this))
 	{
+		UE_LOG(LogTemp, Warning, TEXT("[Player] Found active combo instance, requesting next combo"));
 		ComboInstance->RequestNextCombo();
 		return;
 	}
+
+	UE_LOG(LogTemp, Warning, TEXT("[Player] No active instance, trying to activate"));
 
 	FGameplayTagContainer TagContainer;
 	TagContainer.AddTag(TAG_Ability_Attack_Combo);
@@ -204,16 +213,16 @@ void AEpsilonCharacter::UpdateAttackCameraLock(float DeltaTime)
 	AActor* LockedTarget = TargetingComponent ? TargetingComponent->GetOrRefreshLockedTarget() : nullptr;
 	if (!IsValid(LockedTarget)) return;
 
-	if (AController* PC = GetController())
-	{
-		const FVector ToTarget = LockedTarget->GetActorLocation() - GetActorLocation();
-		const FRotator DesiredRotation = ToTarget.Rotation();
+	//if (AController* PC = GetController())
+	//{
+	//	const FVector ToTarget = LockedTarget->GetActorLocation() - GetActorLocation();
+	//	const FRotator DesiredRotation = ToTarget.Rotation();
 
-		const FRotator CurrentRotation = PC->GetControlRotation();
-		const FRotator NewRotation = FMath::RInterpTo(CurrentRotation, DesiredRotation, DeltaTime, AttackCameraLockInterpSpeed);
+	//	const FRotator CurrentRotation = PC->GetControlRotation();
+	//	const FRotator NewRotation = FMath::RInterpTo(CurrentRotation, DesiredRotation, DeltaTime, AttackCameraLockInterpSpeed);
 
-		PC->SetControlRotation(NewRotation);
-	}
+	//	PC->SetControlRotation(NewRotation);
+	//}
 }
 
 

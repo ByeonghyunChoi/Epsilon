@@ -63,9 +63,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Combat")
 	float DamageAmount = 10.f;
 
-	FDelegateHandle WeaponHitDelegateHandle;
-
 	UFUNCTION()
 	void HandleWeaponHit(AActor* HitActor);
+
+protected:
+	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled) override;
 
 };

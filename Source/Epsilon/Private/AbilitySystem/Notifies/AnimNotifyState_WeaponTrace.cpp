@@ -16,7 +16,7 @@ void UAnimNotifyState_WeaponTrace::NotifyBegin(USkeletalMeshComponent* MeshComp,
 	{
 		if (UEpsilonWeaponComponent* Weapon = OwnerChar->GetWeaponComponent())
 		{
-			Weapon->StartHitDetection();
+			Weapon->StartWeaponTrace();
 		}
 	}
 }
@@ -31,7 +31,7 @@ void UAnimNotifyState_WeaponTrace::NotifyEnd(USkeletalMeshComponent* MeshComp, U
 	{
 		if (UEpsilonWeaponComponent* Weapon = OwnerChar->GetWeaponComponent())
 		{
-			Weapon->StopHitDetection();
+			Weapon->StopWeaponTrace();
 		}
 	}
 }

@@ -1,9 +1,10 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "AbilitySystem/Abilities/GA_EnemyAttack.h"
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 #include "AbilitySystem/FunctionLibrary/EpsilonCombatLibrary.h"
+#include "Components/EpsilonHitDetector.h"
 #include "AbilitySystemComponent.h"
 #include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
@@ -12,8 +13,10 @@
 UGA_EnemyAttack::UGA_EnemyAttack()
 {
 	AbilityTags.AddTag(TAG_Ability_Attack_Enemy);
+	AbilityTags.AddTag(TAG_State_Attack_Active);
 	ActivationOwnedTags.AddTag(TAG_State_Attack_Active);
 	ActivationBlockedTags.AddTag(TAG_State_Attack_Active);
+	ActivationBlockedTags.AddTag(TAG_State_Hit_Reacting);
 }
 
 void UGA_EnemyAttack::ActivateAbility(
@@ -30,6 +33,14 @@ void UGA_EnemyAttack::ActivateAbility(
 		return;
 	}
 
+	AActor* OwnerActor = ActorInfo->AvatarActor.Get();
+
+	if (UEpsilonHitDetector* Detector = OwnerActor->FindComponentByClass<UEpsilonHitDetector>())
+	{
+		Detector->OnHitDetected.AddDynamic(this, &UGA_EnemyAttack::HandleEnemyWeaponHit);
+	}
+
+
 	UAbilityTask_PlayMontageAndWait* Task =
 		UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(
 			this, FName("PlayEnemyAttackMontage"), AttackMontage);
@@ -40,32 +51,46 @@ void UGA_EnemyAttack::ActivateAbility(
 	Task->ReadyForActivation();
 }
 
-void UGA_EnemyAttack::TryApplyDamageToTarget()
+void UGA_EnemyAttack::PerformHitCheck()
 {
 	if (!CachedActorInfo || !CachedActorInfo->AvatarActor.IsValid()) return;
 
 	AActor* OwnerActor = CachedActorInfo->AvatarActor.Get();
 
-	// AIControllerÀÇ Blackboard¿¡¼­ TargetActor¸¦ °¡Á®¿È
-	APawn* OwnerPawn = Cast<APawn>(OwnerActor);
-	if (!OwnerPawn) return;
+	UEpsilonHitDetector* Detector = OwnerActor->FindComponentByClass<UEpsilonHitDetector>();
+	if (!Detector) return;
 
-	AAIController* AIController = Cast<AAIController>(OwnerPawn->GetController());
-	if (!AIController) return;
+	// ë‹¨ë°œ íŒì • â€” ì‹œì‘í•˜ê³  ë°”ë¡œ í•œ ë²ˆ ê²€ì‚¬ í›„ ëëƒ„
+	Detector->BeginDetection();
+	Detector->DetectCone(OwnerActor->GetActorLocation(), OwnerActor->GetActorForwardVector(), HitCheckRange, HitCheckHalfAngle);
+	Detector->EndDetection();
+}
 
-	UBlackboardComponent* BB = AIController->GetBlackboardComponent();
-	if (!BB) return;
+void UGA_EnemyAttack::HandleEnemyWeaponHit(AActor* HitActor)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Enemy hit: %s"), *HitActor->GetName());
 
-	AActor* TargetActor = Cast<AActor>(BB->GetValueAsObject(FName("TargetActor")));
-	if (!TargetActor) return;
+	if (!CachedActorInfo || !HitActor) return;
 
-	const float Distance = FVector::Dist(OwnerActor->GetActorLocation(), TargetActor->GetActorLocation());
-	if (Distance > HitCheckRange) return; // ±× »çÀÌ Å¸°ÙÀÌ µµ¸Á°¬À¸¸é °ø°İ ¹«È¿
-
-	UEpsilonCombatLibrary::ApplyDamage(OwnerActor, TargetActor, DamageEffectClass, DamageAmount);
+	AActor* Instigator = CachedActorInfo->AvatarActor.Get();
+	UEpsilonCombatLibrary::ApplyDamage(Instigator, HitActor, DamageEffectClass, DamageAmount);
 }
 
 void UGA_EnemyAttack::OnMontageCompleted()
 {
 	K2_EndAbility();
+}
+
+void UGA_EnemyAttack::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
+{
+	if (ActorInfo && ActorInfo->AvatarActor.IsValid())
+	{
+		if (UEpsilonHitDetector* Detector = ActorInfo->AvatarActor->FindComponentByClass<UEpsilonHitDetector>())
+		{
+			Detector->OnHitDetected.RemoveDynamic(this, &UGA_EnemyAttack::HandleEnemyWeaponHit);
+			Detector->EndDetection(); // í˜¹ì‹œ íŒì • ì¤‘ì´ì—ˆë‹¤ë©´ ê°•ì œë¡œ ë”
+		}
+	}
+
+	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }

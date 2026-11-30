@@ -5,16 +5,21 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/Attributes/EpsilonEnemyAttributeSet.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Components/EpsilonHitDetector.h"
+#include "Components/CapsuleComponent.h"
 
 
 AEpsilonEnemyCharacter::AEpsilonEnemyCharacter()
 {
 	AbilitySystemComponent = CreateDefaultSubobject<UAbilitySystemComponent>(TEXT("AbilitySystemComponent"));
 	AttributeSet = CreateDefaultSubobject<UEpsilonEnemyAttributeSet>(TEXT("AttributeSet"));
+	HitDetector = CreateDefaultSubobject<UEpsilonHitDetector>(TEXT("HitDetector"));
 
 	bUseControllerRotationYaw = false;
 	GetCharacterMovement()->bOrientRotationToMovement = true;
 	GetCharacterMovement()->RotationRate = FRotator(0.f, 800.f, 0.f);
+
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 }
 
 UAbilitySystemComponent* AEpsilonEnemyCharacter::GetAbilitySystemComponent() const

@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
 
@@ -7,9 +7,7 @@
 #include "EpsilonWeaponComponent.generated.h"
 
 class UStaticMeshComponent;
-
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnWeaponHit, AActor*);
-
+class UEpsilonHitDetector;
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class EPSILON_API UEpsilonWeaponComponent : public UActorComponent
@@ -37,14 +35,14 @@ public:
 	FName WeaponEndSocketName = FName("WeaponEnd");
 
 public:
-	FOnWeaponHit OnWeaponHit;
-
-public:
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
 	void AttachToOwnerMesh(USkeletalMeshComponent* OwnerMesh);
 
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
 	UStaticMeshComponent* GetWeaponMesh() const { return WeaponMesh; }
+
+	UFUNCTION(BlueprintCallable, Category = "Weapon")
+	UEpsilonHitDetector* GetHitDetector() const { return HitDetector; }
 
 	UFUNCTION(BlueprintCallable, Category = "Weapon|HitDetection")
 	FVector GetWeaponStartLocation() const;
@@ -52,30 +50,25 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Weapon|HitDetection")
 	FVector GetWeaponEndLocation() const;
 
-	// È÷Æ® µğÅØ¼Ç ½ÃÀÛ/Á¾·á (AnimNotifyState°¡ È£Ãâ)
+	// íŒì • ì‹œì‘ ì‹œ í˜¸ì¶œ â€” HitDetectorë¥¼ í™œì„±í™”í•˜ê³  ìœ„ì¹˜ ì¶”ì ì„ ë¦¬ì…‹
 	UFUNCTION(BlueprintCallable, Category = "Weapon|HitDetection")
-	void StartHitDetection();
+	void StartWeaponTrace();
 
+	// íŒì • ì¢…ë£Œ ì‹œ í˜¸ì¶œ
 	UFUNCTION(BlueprintCallable, Category = "Weapon|HitDetection")
-	void StopHitDetection();
+	void StopWeaponTrace();
 
-	// ¸Å ÇÁ·¹ÀÓ È£Ãâ (Ä³¸¯ÅÍÀÇ Tick¿¡¼­ È£Ãâ ¿¹Á¤)
-	UFUNCTION(BlueprintCallable, Category = "Weapon|HitDetection")
-	void UpdateHitDetection();
+	// ë§¤ í”„ë ˆì„(Tick)ì—ì„œ í˜¸ì¶œ â€” ì†Œì¼“ ìœ„ì¹˜ë¥¼ ì¶”ì í•´ì„œ HitDetectorì— ìŠ¤ìœ• ìš”ì²­
+	void UpdateWeaponTrace();
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
 	TObjectPtr<UStaticMeshComponent> WeaponMesh;
 
-	bool bHitDetectionActive = false;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
+	TObjectPtr<UEpsilonHitDetector> HitDetector;
+
 	bool bHasPreviousFrameLocations = false;
 	FVector PreviousStartLocation;
 	FVector PreviousEndLocation;
-
-	UPROPERTY()
-	TArray<TObjectPtr<AActor>> HitActorsThisSwing;
-
-protected:
-	void PerformSweepTrace(const FVector& PrevLoc, const FVector& CurrentLoc);
-		
 };

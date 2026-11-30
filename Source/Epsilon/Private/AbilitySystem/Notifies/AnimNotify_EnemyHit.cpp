@@ -26,7 +26,7 @@ void UAnimNotify_EnemyHit::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenc
 			{
 				if (UGA_EnemyAttack* AttackInstance = Cast<UGA_EnemyAttack>(Instance))
 				{
-					AttackInstance->TryApplyDamageToTarget();
+					AttackInstance->PerformHitCheck();
 				}
 			}
 		}
